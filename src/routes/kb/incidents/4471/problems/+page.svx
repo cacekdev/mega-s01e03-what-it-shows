@@ -20,7 +20,9 @@ merged on subject line ([decision 0001](/kb/decisions/0001-dedupe-by-subject)), 
 describes, #4471 holds three problems. Each now has a ticket of its own.
 
 <Callout kind="warn">
-The queued parser fix closes only the first row. The other two keep coming after it ships.
+Engineering closed #4471 on 5 October: the parser is fixed (<code>fix(dates): parse dd/mm for eu
+locales</code>) and the hint won't be fixed, because the booking-v3 form is retired. Neither touches the
+one-day move. Its ticket stays open.
 </Callout>
 
 ## The problems
@@ -52,11 +54,18 @@ table for #4471 shows it, with the one-day moves still inside `parser`:
 
 <CauseTable ticket={4471} />
 
+## Where each one stands
+
+- `parser`: **fixed** by `fix(dates): parse dd/mm for eu locales`. Ticket closed.
+- `hint`: **won't fix**. The booking-v3 form is retired, so no new reports can come in by it. Ticket closed.
+- `shift`: **open**. The engineering update does not mention it, and neither fix changes how a
+  date crosses time zones. Reports like these will keep coming after #4471 is closed.
+
 ## What changes on the desk
 
 - Close #4471 as a merge target. New reports go to the ticket of their problem.
 - Before merging, check the tenant's form and the channel, and whether the date swapped or
   moved by a day. A matching subject line is not enough.
-- When the parser fix ships, keep the `hint` and `shift` tickets open: their reports will not stop.
+- A new report about a day lost or gained goes to the `shift` ticket, not to a reopened #4471.
 
 <RenderStamp {signature} />

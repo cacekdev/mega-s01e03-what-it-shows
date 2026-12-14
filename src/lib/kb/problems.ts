@@ -1,13 +1,15 @@
-// The problems #4471 really holds. causes.ts tells `parser` from `hint` by tenant; this file adds the
-// reports the desk itself read as a one-day move (desk-notes.json). Those are not a month/day flip at
-// all, so they are a problem of their own, whatever tenant they came from.
+// The problems #4471 really holds. causes.ts tells `parser` from `hint` by tenant, and the desk counts
+// each report where it is filed by tenant (CauseTable). The reports the desk itself read as a one-day
+// move (desk-notes.json) are not a month/day flip at all: a problem of their own. They stay counted
+// where the desk files them, and are counted again under `shift`.
 import { causeOf, uniqueById, type Report, type Tenant } from '#lib/kb/causes';
 
 export type Problem = 'parser' | 'hint' | 'shift' | 'unplaced';
 
-export function problemOf(r: Report, t: Tenant | undefined, oneDayMove: readonly string[]): Problem {
-  if (oneDayMove.includes(r.id)) return 'shift';
-  return causeOf(r, t) ?? 'unplaced';
+// Every problem a report belongs to: where the desk files it, plus `shift` for a one-day move.
+export function problemsOf(r: Report, t: Tenant | undefined, oneDayMove: readonly string[]): Problem[] {
+  const filed: Problem = causeOf(r, t) ?? 'unplaced';
+  return oneDayMove.includes(r.id) ? [filed, 'shift'] : [filed];
 }
 
 export type ProblemGroup = {
@@ -31,8 +33,7 @@ export function problemsIn(
 ): ProblemGroup[] {
   const by = new Map<Problem, Report[]>();
   for (const r of uniqueById(reports).filter((r) => r.mergedInto === ticket)) {
-    const p = problemOf(r, tenantOf(r), oneDayMove);
-    by.set(p, [...(by.get(p) ?? []), r]);
+    for (const p of problemsOf(r, tenantOf(r), oneDayMove)) by.set(p, [...(by.get(p) ?? []), r]);
   }
   return [...by.entries()]
     .map(([problem, rs]) => {

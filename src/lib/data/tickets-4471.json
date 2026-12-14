@@ -1,5 +1,23 @@
 {
-  "parser": { "number": 1, "url": "https://github.com/cacekdev/mega-s01e03-what-it-shows/issues/1" },
-  "hint": { "number": 2, "url": "https://github.com/cacekdev/mega-s01e03-what-it-shows/issues/2" },
-  "shift": { "number": 3, "url": "https://github.com/cacekdev/mega-s01e03-what-it-shows/issues/3" }
+  "parser": {
+    "number": 1,
+    "url": "https://github.com/cacekdev/mega-s01e03-what-it-shows/issues/1",
+    "state": "closed",
+    "resolution": "fixed",
+    "note": "fix(dates): parse dd/mm for eu locales"
+  },
+  "hint": {
+    "number": 2,
+    "url": "https://github.com/cacekdev/mega-s01e03-what-it-shows/issues/2",
+    "state": "closed",
+    "resolution": "won't fix",
+    "note": "booking-v3 form retired"
+  },
+  "shift": {
+    "number": 3,
+    "url": "https://github.com/cacekdev/mega-s01e03-what-it-shows/issues/3",
+    "state": "open",
+    "resolution": "open",
+    "note": "not in the engineering update"
+  }
 }

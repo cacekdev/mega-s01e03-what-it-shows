@@ -14,9 +14,10 @@
     shift: 'date moves by one day',
     unplaced: 'no tenant on file',
   };
-  const filed = tickets as Record<string, { number: number; url: string }>;
+  const filed = tickets as Record<string, { number: number; url: string; resolution?: string; note?: string }>;
   const groups = $derived(problemsIn(reports as Report[], ticket, tenantOf, notes.oneDayMove));
-  const total = $derived(groups.reduce((n, g) => n + g.reports.length, 0));
+  const total = $derived(new Set(groups.flatMap((g) => g.reports.map((r) => r.id))).size);
+  const shifted = $derived(groups.find((g) => g.problem === 'shift')?.reports.length ?? 0);
   const list = (o: Record<string, number>) =>
     Object.entries(o)
       .sort((a, b) => b[1] - a[1])
@@ -43,12 +44,16 @@
         <td class="muted">{list(g.taggedAs)}</td>
         <td class="muted">{g.firstSeen} → {g.lastSeen}</td>
         <td>
-          {#if filed[g.problem]}<a href={filed[g.problem].url}>#{filed[g.problem].number}</a>{:else}<span class="warn">none yet</span>{/if}
+          {#if filed[g.problem]}<a href={filed[g.problem].url}>#{filed[g.problem].number}</a>{#if filed[g.problem].resolution}<br /><span class:warn={filed[g.problem].resolution === 'open'} class="muted">{filed[g.problem].resolution}</span>{/if}{:else}<span class="warn">none yet</span>{/if}
         </td>
       </tr>
     {/each}
   </tbody>
 </table>
+
+{#if shifted}
+  <p class="muted">The {shifted} one-day moves are counted twice: under the cause the desk files them by tenant, and under <code>shift</code>, the problem they show.</p>
+{/if}
 
 <details>
   <summary>tenants per problem</summary>
