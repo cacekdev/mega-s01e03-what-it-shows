@@ -1,0 +1,62 @@
+---
+layout: runbook
+title: '#4471 · three problems, not one'
+owner: cacekdev
+status: open
+reviewed: 2026-12-14
+signature: v1.eyJzdWIiOiI3NjY0IiwiYXVkIjoiY2hhbGxlbmdlOndoYXQtaXQtc2hvd3MiLCJpYXQiOjE3OTcyNDYxMTYsImV4cCI6MTc5NzMzMjUxNn0.q76CA0X3tlBzjYl9lVKaW-Gl1wz5DK_5UdrV4a89xOw
+---
+
+<script>
+  import ProblemTable from '#lib/kb/ProblemTable.svelte';
+  import CauseTable from '#lib/kb/CauseTable.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+</script>
+
+[#4471](/kb/incidents/4471) says: one issue, one fix queued. Its reports say otherwise. They were
+merged on subject line ([decision 0001](/kb/decisions/0001-dedupe-by-subject)), and a subject like
+"Wrong day on the invite" fits every problem below. Read by tenant and by what the reporter
+describes, #4471 holds three problems. Each now has a ticket of its own.
+
+<Callout kind="warn">
+The queued parser fix closes only the first row. The other two keep coming after it ships.
+</Callout>
+
+## The problems
+
+<ProblemTable ticket={4471} />
+
+## How to tell them apart
+
+**`parser`: the shared parser reads every date month first.** The tenant writes the day first
+(every tenant on file does), so 7 April comes out as 4 July. Day and month swap. It reaches the
+desk from the app and by email, and through the booking form of every tenant on `booking-v2`.
+
+**`hint`: the booking-v3 form asks for the wrong order.** Under its date field, `booking-v3`
+prints `MM/DD/YYYY`. People type what the hint says, and the form then reads the date the
+tenant's way, day first. The dates swap too, so it looks like `parser`, but only through the
+form, and only for tenants on `booking-v3`. Fixing the parser does not touch it: the hint and
+the form disagree with each other.
+
+**`shift`: the date moves by one day.** Nothing swaps: Tuesday 12 May shows as Monday 11 May,
+one meeting lands on Tuesday in Lisbon and on Monday in Toronto, an invite arrives before the
+booking. That is a timezone or day-boundary bug, not date order. The desk already read these
+reports as a one-day move (`desk-notes.json`), then filed them under `parser` by tenant.
+
+## What intake guessed
+
+Intake tags a report from the reporter's browser the moment it arrives. It is a guess, and it
+disagrees with the tenant often enough that it can't be used to split the ticket. The desk's own
+table for #4471 shows it, with the one-day moves still inside `parser`:
+
+<CauseTable ticket={4471} />
+
+## What changes on the desk
+
+- Close #4471 as a merge target. New reports go to the ticket of their problem.
+- Before merging, check the tenant's form and the channel, and whether the date swapped or
+  moved by a day. A matching subject line is not enough.
+- When the parser fix ships, keep the `hint` and `shift` tickets open: their reports will not stop.
+
+<RenderStamp {signature} />
